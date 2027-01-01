@@ -79,13 +79,22 @@ Homebrew, on macOS and Linux:
 brew install --cask yousysadmin/apps/unitt
 ```
 
+The install script, on macOS and Linux. It takes the release for your system, verifies
+its checksum and puts the program in `~/.local/bin` (`-b DIR` picks another directory,
+a trailing tag picks another version):
+
+```sh
+curl -sSfL https://raw.githubusercontent.com/YouSysAdmin/unitt/master/scripts/install.sh | sh
+```
+
 Or take the archive for your system from the
 [releases](https://github.com/YouSysAdmin/unitt/releases): Linux and macOS, amd64 and
 arm64. On Linux it also holds the udev rule that Setup needs.
 
 ## Setup
 
-On Linux give your user access to the cable, then replug it:
+On Linux give your user access to the cable, then replug it. Homebrew and the install
+script print these commands with the right path to the rule:
 
 ```sh
 sudo install -m 644 udev/70-unitt.rules /etc/udev/rules.d/
