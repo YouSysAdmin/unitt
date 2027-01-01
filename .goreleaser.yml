@@ -1,0 +1,57 @@
+version: 2
+
+project_name: unitt
+
+builds:
+  - id: unitt
+    main: ./cmd/unitt
+    binary: unitt
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.revision={{.Tag}}-{{.ShortCommit}}-{{ trimsuffix (replace (replace .CommitDate "-" "") ":" "") "Z" }}
+
+archives:
+  - id: unitt
+    ids:
+      - unitt
+    name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
+    # the patterns with a star may match nothing
+    files:
+      - LICENSE*
+      - udev/70-unitt.rules
+
+homebrew_casks:
+  - repository:
+      owner: YouSysAdmin
+      name: homebrew-apps
+    directory: Casks
+    homepage: https://github.com/yousysadmin/unitt
+    description: Terminal interface for UNI-T multimeters
+    # goreleaser still emits Homebrew's deprecated postflight stanza from
+    # hooks, so the steps form is written by hand, as for igit. The caveats are here
+    # because goreleaser quotes its own, and staged_path would not expand.
+    # paths in a cask steps block are relative to the staged path.
+    custom_block: |
+      postflight_steps do
+        on_macos do
+          run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "unitt"], chdir: "."
+        end
+      end
+
+      on_linux do
+        caveats <<~EOS
+          Give your user access to the USB cable, then replug it:
+            sudo install -m 644 #{staged_path}/udev/70-unitt.rules /etc/udev/rules.d/
+            sudo udevadm control --reload
+        EOS
+      end

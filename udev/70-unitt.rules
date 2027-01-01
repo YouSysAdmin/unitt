@@ -1,0 +1,5 @@
+# USB cables of UNI-T multimeters: access for the user at the seat.
+# CP2110 (older cable)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea80", TAG+="uaccess"
+# CH9329 (UT-D09)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="e429", TAG+="uaccess"
