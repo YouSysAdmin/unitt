@@ -242,7 +242,7 @@ func (m *Model) viewValue(r *dmm.Reading) []string {
 }
 
 // unitColumn draws a unit beside the digits: medium letters with the coupling in
-// plain text below.
+// plain text centered below.
 func unitColumn(u dmm.Unit, diode bool) []string {
 	out := make([]string, digitRows)
 	text := u.Prefix + u.Base
@@ -264,7 +264,15 @@ func unitColumn(u dmm.Unit, diode bool) []string {
 	}
 
 	copy(out, letters)
-	out[digitRows-1] = u.Coupling
+	// letters with a coupling take an odd number of cells, so "DC" is spaced out
+	// to three to stand exactly in the middle below them
+	coupling := u.Coupling
+	if len(coupling) == 2 {
+		coupling = coupling[:1] + " " + coupling[1:]
+	}
+
+	pad := max(lipgloss.Width(letters[0])-len(coupling), 0) / 2
+	out[digitRows-1] = strings.Repeat(" ", pad) + coupling
 
 	return out
 }

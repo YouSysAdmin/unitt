@@ -201,6 +201,18 @@ func TestDigitsDoNotMove(t *testing.T) {
 	}
 }
 
+// The coupling stands exactly in the middle below the letters of the unit.
+func TestCouplingIsCentered(t *testing.T) {
+	for _, name := range []string{"V", "mV", "A", "mA", "µA"} {
+		for _, coupling := range []string{"DC", "AC", "AC+DC"} {
+			rows := unitColumn(dmm.Unit{Base: name, Coupling: coupling}, false)
+			text := strings.TrimLeft(rows[digitRows-1], " ")
+			left := len(rows[digitRows-1]) - len(text)
+			assert.Equal(t, lipgloss.Width(rows[0]), 2*left+len(text), "%s %s", name, coupling)
+		}
+	}
+}
+
 // Wrong jacks replace the reading, and nothing is recorded of it.
 func TestLeadError(t *testing.T) {
 	m, _ := newModel(t)
